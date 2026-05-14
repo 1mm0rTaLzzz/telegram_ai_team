@@ -1,0 +1,43 @@
+services:
+  postgres:
+    image: postgres:16
+    environment:
+      POSTGRES_USER: aidev
+      POSTGRES_PASSWORD: aidev_password
+      POSTGRES_DB: aidev
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+
+  redis:
+    image: redis:7
+    ports:
+      - "6379:6379"
+
+  orchestrator:
+    build:
+      context: ../orchestrator
+    env_file:
+      - ../.env
+    depends_on:
+      - postgres
+      - redis
+    ports:
+      - "8000:8000"
+    command: >
+      sh -c "alembic upgrade head &&
+             uvicorn app.main:app --host 0.0.0.0 --port 8000"
+
+  worker:
+    build:
+      context: ../orchestrator
+    env_file:
+      - ../.env
+    depends_on:
+      - postgres
+      - redis
+    command: celery -A app.tasks.queue worker --loglevel=info
+
+volumes:
+  postgres_data:

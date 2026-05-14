@@ -1,0 +1,11 @@
+.pytest_cache/
+.ruff_cache/
+__pycache__/
+*.pyc
+.env
+.venv/
+dist/
+build/
+.DS_Store
+postgres_data/
+
