@@ -1,7 +1,7 @@
 from __future__ import annotations
 
 import logging
-from datetime import datetime, timedelta, timezone
+from datetime import UTC, datetime, timedelta
 from typing import Any
 
 from sqlalchemy import delete, desc, select
@@ -87,7 +87,9 @@ async def create_task_workflow(
         task: Task | None = None
         try:
             draft = await pm_agent.draft_issue(user_text)
-            latest_task_id = await session.scalar(select(Task.task_id).order_by(desc(Task.task_id)).limit(1))
+            latest_task_id = await session.scalar(
+                select(Task.task_id).order_by(desc(Task.task_id)).limit(1)
+            )
             task_id = generate_next_task_id(latest_task_id)
 
             task = Task(
@@ -375,7 +377,7 @@ async def create_pending_action(
     message_id: str | int,
     payload: dict[str, Any],
 ) -> PendingAction:
-    expires_at = datetime.now(timezone.utc) + timedelta(
+    expires_at = datetime.now(UTC) + timedelta(
         minutes=settings.pending_confirmation_ttl_minutes
     )
     pending = PendingAction(
@@ -399,7 +401,7 @@ async def resolve_pending_confirmation(
     user_id: str | int,
     reply_to_message_id: str | int,
 ) -> PendingAction | None:
-    now = datetime.now(timezone.utc)
+    now = datetime.now(UTC)
     async with AsyncSessionLocal() as session:
         pending = await session.scalar(
             select(PendingAction).where(
@@ -423,8 +425,7 @@ async def delete_pending_action(pending_id: int) -> None:
 async def cleanup_expired_pending_actions() -> int:
     async with AsyncSessionLocal() as session:
         result = await session.execute(
-            delete(PendingAction).where(PendingAction.expires_at < datetime.now(timezone.utc))
+            delete(PendingAction).where(PendingAction.expires_at < datetime.now(UTC))
         )
         await session.commit()
         return int(result.rowcount or 0)
-

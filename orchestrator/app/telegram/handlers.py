@@ -30,7 +30,10 @@ def _is_agent_message(user: Any) -> bool:
             getattr(user, "first_name", "") or "",
         ]
     ).lower()
-    return any(token in name for token in ("pm agent", "coder agent", "reviewer agent", "pm_agent"))
+    return any(
+        token in name
+        for token in ("pm agent", "coder agent", "reviewer agent", "pm_agent")
+    )
 
 
 async def save_intent_log(
@@ -243,7 +246,11 @@ async def handle_review_command(update, _context) -> None:
     argument = message.text.partition(" ")[2].strip()
     task_id = argument if argument.upper().startswith("TASK-") else None
     pr_number = int(argument.lstrip("#")) if argument and argument.lstrip("#").isdigit() else None
-    status = await review_workflow(task_id=task_id, pr_number=pr_number, chat_id=message.chat_id)
+    status = await review_workflow(
+        task_id=task_id,
+        pr_number=pr_number,
+        chat_id=message.chat_id,
+    )
     await message.reply_text(status)
 
 
@@ -260,7 +267,11 @@ async def handle_help_command(update, _context) -> None:
     message = update.effective_message
     if message:
         await message.reply_text(
-            "/task <description>\n/status <task_id>\n/review <task_id или pr_number>\n/stop <task_id>\n/help"
+            "/task <description>\n"
+            "/status <task_id>\n"
+            "/review <task_id или pr_number>\n"
+            "/stop <task_id>\n"
+            "/help"
         )
 
 
@@ -283,7 +294,9 @@ async def handle_command(update, context) -> None:
 
 async def get_recent_tasks(limit: int = 20) -> list[Any]:
     async with AsyncSessionLocal() as session:
-        result = await session.scalars(select(ChatMessage).order_by(ChatMessage.created_at.desc()).limit(limit))
+        result = await session.scalars(
+            select(ChatMessage).order_by(ChatMessage.created_at.desc()).limit(limit)
+        )
         return list(result.all())
 
 

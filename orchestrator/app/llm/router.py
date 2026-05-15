@@ -51,7 +51,12 @@ class LLMRouter:
             max_tokens=800,
         )
         parsed = await parse_json_with_repair(
-            raw, repair_callback=lambda error: self._repair_json(self.settings.pm_model, messages, error)
+            raw,
+            repair_callback=lambda error: self._repair_json(
+                self.settings.pm_model,
+                messages,
+                error,
+            ),
         )
         return IntentClassification.model_validate(parsed)
 
@@ -71,7 +76,12 @@ class LLMRouter:
             max_tokens=1200,
         )
         parsed = await parse_json_with_repair(
-            raw, repair_callback=lambda error: self._repair_json(self.settings.pm_model, messages, error)
+            raw,
+            repair_callback=lambda error: self._repair_json(
+                self.settings.pm_model,
+                messages,
+                error,
+            ),
         )
         return PMIssueDraft.model_validate(parsed)
 
@@ -247,7 +257,10 @@ def heuristic_classify_intent(text: str) -> IntentClassification:
             extracted=extracted,
         )
 
-    if any(marker in normalized for marker in ("статус", "что по", "активные задачи", "что сейчас")):
+    if any(
+        marker in normalized
+        for marker in ("статус", "что по", "активные задачи", "что сейчас")
+    ):
         return IntentClassification(
             intent="ask_status",
             confidence=0.83,
@@ -276,7 +289,10 @@ def heuristic_issue_draft(description: str) -> PMIssueDraft:
     if "/health" in normalized:
         return PMIssueDraft(
             title="Add FastAPI /health endpoint",
-            description="Добавить минимальный FastAPI endpoint /health, который возвращает статус сервиса.",
+            description=(
+                "Добавить минимальный FastAPI endpoint /health, "
+                "который возвращает статус сервиса."
+            ),
             acceptance_criteria=[
                 "GET /health возвращает HTTP 200.",
                 'Ответ endpoint равен {"status": "ok"}.',
@@ -288,15 +304,19 @@ def heuristic_issue_draft(description: str) -> PMIssueDraft:
     return PMIssueDraft(
         title=title[:80],
         description=f"Реализовать задачу: {description.strip()}",
-        acceptance_criteria=["Изменение реализовано минимально для MVP.", "Поведение покрыто тестом, где это возможно."],
+        acceptance_criteria=[
+            "Изменение реализовано минимально для MVP.",
+            "Поведение покрыто тестом, где это возможно.",
+        ],
         priority="P2",
     )
 
 
 def heuristic_general_chat(text: str) -> str:
     return (
-        "Для MVP я бы держал архитектуру простой: FastAPI как оркестратор, PostgreSQL для состояния, "
-        "Redis + Celery для фоновых workflow и отдельные адаптеры для Telegram, GitHub и OpenRouter. "
+        "Для MVP я бы держал архитектуру простой: FastAPI как оркестратор, "
+        "PostgreSQL для состояния, Redis + Celery для фоновых workflow и "
+        "отдельные адаптеры для Telegram, GitHub и OpenRouter. "
         "Если хочешь, могу оформить это как задачу для команды разработки."
     )
 
@@ -360,8 +380,16 @@ def test_health() -> None:
 def heuristic_reviewer_output(review_context: str) -> str:
     has_health = "/health" in review_context and '"status": "ok"' in review_context
     verdict = "APPROVED" if has_health else "CHANGES_REQUESTED"
-    checkbox = "- [x] /health endpoint implemented\n- [x] test added" if has_health else "- [ ] acceptance criteria incomplete"
-    findings = "No blocking findings." if has_health else "Endpoint implementation or tests are missing."
+    checkbox = (
+        "- [x] /health endpoint implemented\n- [x] test added"
+        if has_health
+        else "- [ ] acceptance criteria incomplete"
+    )
+    findings = (
+        "No blocking findings."
+        if has_health
+        else "Endpoint implementation or tests are missing."
+    )
     return (
         "## Review Summary\n"
         "Изменения соответствуют минимальному MVP.\n\n"
@@ -376,4 +404,3 @@ def heuristic_reviewer_output(review_context: str) -> str:
         "## Verdict\n"
         f"{verdict}"
     )
-

@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from typing import Any
 
 from sqlalchemy import JSON, Boolean, DateTime, ForeignKey, Integer, String, Text
@@ -10,7 +10,7 @@ from app.db import Base
 
 
 def utcnow() -> datetime:
-    return datetime.now(timezone.utc)
+    return datetime.now(UTC)
 
 
 class Agent(Base):
@@ -45,11 +45,17 @@ class Task(Base):
         DateTime(timezone=True), default=utcnow, onupdate=utcnow
     )
 
-    events: Mapped[list[TaskEvent]] = relationship(back_populates="task", cascade="all, delete-orphan")
+    events: Mapped[list[TaskEvent]] = relationship(
+        back_populates="task",
+        cascade="all, delete-orphan",
+    )
     pull_requests: Mapped[list[PullRequest]] = relationship(
         back_populates="task", cascade="all, delete-orphan"
     )
-    test_runs: Mapped[list[TestRun]] = relationship(back_populates="task", cascade="all, delete-orphan")
+    test_runs: Mapped[list[TestRun]] = relationship(
+        back_populates="task",
+        cascade="all, delete-orphan",
+    )
 
 
 class TaskEvent(Base):
@@ -133,4 +139,3 @@ class ChatMessage(Base):
     message_type: Mapped[str] = mapped_column(String(64), nullable=False)
     pm_response: Mapped[str | None] = mapped_column(Text, nullable=True)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
-

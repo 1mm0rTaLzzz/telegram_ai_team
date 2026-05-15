@@ -58,7 +58,7 @@ class TaskRead(BaseModel):
     updated_at: datetime
 
     @classmethod
-    def from_orm_task(cls, task: Any) -> "TaskRead":
+    def from_orm_task(cls, task: Any) -> TaskRead:
         return cls(
             task_id=task.task_id,
             title=task.title,
@@ -84,4 +84,3 @@ class TaskListResponse(BaseModel):
 class ReviewTriggerResponse(BaseModel):
     task_id: str
     status: str
-
