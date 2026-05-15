@@ -5,6 +5,11 @@ services:
       POSTGRES_USER: aidev
       POSTGRES_PASSWORD: aidev_password
       POSTGRES_DB: aidev
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U aidev -d aidev"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
     ports:
       - "5432:5432"
     volumes:
@@ -12,6 +17,11 @@ services:
 
   redis:
     image: redis:7
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
     ports:
       - "6379:6379"
 
@@ -21,8 +31,10 @@ services:
     env_file:
       - ../.env
     depends_on:
-      - postgres
-      - redis
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
     ports:
       - "8000:8000"
     command: >
@@ -35,8 +47,10 @@ services:
     env_file:
       - ../.env
     depends_on:
-      - postgres
-      - redis
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
     command: celery -A app.tasks.queue worker --loglevel=info
 
 volumes:
